@@ -1,0 +1,40 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+
+    commands:
+      - echo "Installing application dependencies..."
+      - python -m venv /tmp/innewss-build
+      - /tmp/innewss-build/bin/python -m pip install --upgrade pip
+      - /tmp/innewss-build/bin/python -m pip install -r requirements.txt
+
+  pre_build:
+    commands:
+      - echo "Validating dependencies..."
+      - /tmp/innewss-build/bin/python -m pip check
+      - /tmp/innewss-build/bin/python -c "from newspaper import Article; import streamlit"
+
+  build:
+    commands:
+      - echo "Validating Python application..."
+      - /tmp/innewss-build/bin/python -m py_compile App.py
+      - for script in scripts/*.sh; do bash -n "$script" || exit 1; done
+      - chmod +x scripts/*.sh
+
+  post_build:
+    commands:
+      - echo "Preparing deployment artifact..."
+
+artifacts:
+  files:
+    - '**/*'
+  exclude-paths:
+    - '**/__pycache__/**/*'
+    - '**/*.pyc'
+    - '.venv/**/*'
+    - '.git/**/*'
+    - '.env'
+    - '.streamlit/secrets.toml'

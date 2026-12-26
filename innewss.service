@@ -1,0 +1,22 @@
+[Unit]
+Description=InNewss Streamlit Application
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+
+User=ec2-user
+Group=ec2-user
+
+WorkingDirectory=/opt/innewss/app
+
+ExecStart=/opt/innewss/venv/bin/python -m streamlit run App.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+
+Restart=on-failure
+RestartSec=5
+
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
