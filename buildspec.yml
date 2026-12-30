@@ -16,6 +16,7 @@ phases:
       - echo "Validating dependencies..."
       - /tmp/innewss-build/bin/python -m pip check
       - /tmp/innewss-build/bin/python -c "from newspaper import Article; import streamlit"
+      - curl --fail --show-error --connect-timeout 10 http://172.31.13.164:9000/api/system/status
 
   build:
     commands:
